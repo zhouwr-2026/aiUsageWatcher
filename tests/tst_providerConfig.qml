@@ -577,6 +577,7 @@ Item {
             verify(starmapField !== null)
             verify(starmapField.visible)
             verify(findChild(page, "saveStarmapCredentialButton") !== null)
+            verify(!findChild(page, "unsupportedProviderNotice").visible)
             page.cancelEditor()
             page.destroy()
         }

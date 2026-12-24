@@ -426,6 +426,7 @@ Item {
         }
 
         Kirigami.InlineMessage {
+            objectName: "unsupportedProviderNotice"
             visible: !root.isCustom && !root.isMiniMax && !root.isCodex && !root.isCodexZh
                 && !root.isDeepSeek && !root.isOpenCodeGo
                 && !root.isAgnes && !root.isCommandCode && !root.isStarmap

@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## 项目概览
 
-额度领航员（QuotaPilot，插件 ID `org.kde.plasma.AIQuotaPilot`）— KDE Plasma 6 桌面小部件，C++ 原生后端 + QML 界面，实时监控多家 AI 厂商（Codex、MiniMax、DeepSeek、CodexZH、OpenCode Go、Agnes AI、Command Code 已接通原生查询；Claude Code、智谱 GLM、Kimi For Coding、硅基流动暂无查询适配器）的套餐用量。用户可自定义供应商，其 `request`/`extractor` 脚本由独立 worker 进程沙箱执行。
+额度领航员（QuotaPilot，插件 ID `org.kde.plasma.AIQuotaPilot`）— KDE Plasma 6 桌面小部件，C++ 原生后端 + QML 界面，实时监控多家 AI 厂商（Codex、MiniMax、DeepSeek、CodexZH、OpenCode Go、Agnes AI、Command Code、星图 AI 已接通原生查询；Claude Code、智谱 GLM、Kimi For Coding、硅基流动暂无查询适配器）的套餐用量。用户可自定义供应商，其 `request`/`extractor` 脚本由独立 worker 进程沙箱执行。
 
 ## 构建与运行
 
@@ -34,8 +34,8 @@ QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 ```
 src/                          # C++ 原生后端（全部网络/凭据/KWallet/worker 在此，QML 只读去敏快照）
 ├── aiusagewatcherapplet.*    # Plasma::Applet：Codex 设备码登录/用量状态机 + 六家 client 接线样板
-├── {agnes,minimax,deepseek,codexzh,opencodego,commandcode}client.*
-├── credentialclientbase.*    # 六家同构客户端公共基类（凭据 + 快照 + stale/限流语义）
+├── {agnes,starmap,minimax,deepseek,codexzh,opencodego,commandcode}client.*
+├── credentialclientbase.*    # 七家同构客户端公共基类（凭据 + 快照 + stale/限流语义）
 ├── *responseparser.*         # 响应解析与 qint64/结构校验
 ├── kwalletdispatcher.* / kwalletworker.cpp    # KWallet 独立 worker 进程
 ├── customusageclient.* / usagescriptworker.cpp  # 自定义 HTTP+JS 查询沙箱

@@ -47,6 +47,9 @@ Item {
     property bool commandCodeUsageLoading: false
     property string commandCodeUsageStatus: qsTr("未配置")
     property string commandCodeUsageError: ""
+    property bool starmapUsageLoading: false
+    property string starmapUsageStatus: qsTr("未配置")
+    property string starmapUsageError: ""
     property bool codexLoggedIn: false
     property bool codexLoginBusy: false
     property bool codexLoginError: false
@@ -67,6 +70,7 @@ Item {
     readonly property bool isOpenCodeGo: (candidate.catalogId || "") === "opencode-go"
     readonly property bool isAgnes: (candidate.catalogId || "") === "agnes-ai"
     readonly property bool isCommandCode: (candidate.catalogId || "") === "command-code"
+    readonly property bool isStarmap: (candidate.catalogId || "") === "starmap"
     readonly property var validation: ProviderConfig.validateProvider(candidate, siblings)
     readonly property var providerOptions: ProviderCatalog.providerOptions()
     readonly property real fieldWidth: Kirigami.Units.gridUnit * 20
@@ -82,6 +86,7 @@ Item {
     signal saveCommandCodeCredentialRequested(string cookie)
     signal clearCommandCodeCredentialRequested()
     signal refreshCommandCodeRequested()
+    signal refreshStarmapRequested()
     signal refreshAgnesRequested()
     signal refreshMiniMaxRequested()
     signal refreshCodexZhRequested()
@@ -423,6 +428,7 @@ Item {
         Kirigami.InlineMessage {
             visible: !root.isCustom && !root.isMiniMax && !root.isCodex && !root.isCodexZh
                 && !root.isDeepSeek && !root.isOpenCodeGo
+                && !root.isAgnes && !root.isCommandCode && !root.isStarmap
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: root.formWidth
             Layout.maximumWidth: root.formWidth
@@ -742,6 +748,71 @@ Item {
         }
 
         SectionHeading {
+            visible: root.isStarmap
+            text: qsTr("星图 AI 凭据")
+        }
+
+        GridLayout {
+            visible: root.isStarmap
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: root.formWidth
+            Layout.maximumWidth: root.formWidth
+            columns: 2
+            columnSpacing: Kirigami.Units.largeSpacing
+
+            FieldLabel { text: qsTr("Cookie / API Key：") }
+
+            QQC2.TextField {
+                id: starmapCredentialField
+
+                objectName: "starmapCredentialField"
+                Layout.preferredWidth: root.fieldWidth
+                Layout.maximumWidth: root.fieldWidth
+                placeholderText: root.credentialConfigured
+                    ? qsTr("输入新的 Cookie 或 API Key 以替换已保存凭据")
+                    : qsTr("请粘贴星图总览页请求的 Cookie（或 API Key）")
+                enabled: !root.credentialBusy
+                inputMethodHints: Qt.ImhHiddenText | Qt.ImhNoPredictiveText
+
+                Keys.onReturnPressed: {
+                    if (text.trim().length === 0 || root.credentialBusy)
+                        return
+                    const credential = text
+                    clear()
+                    root.saveApiKeyRequested(credential)
+                }
+            }
+        }
+
+        RowLayout {
+            visible: root.isStarmap
+            Layout.fillWidth: true
+
+            Item { Layout.fillWidth: true }
+
+            QQC2.Button {
+                objectName: "saveStarmapCredentialButton"
+                text: root.credentialConfigured ? qsTr("更新凭据") : qsTr("保存凭据")
+                icon.name: "document-save"
+                enabled: starmapCredentialField.text.trim().length > 0 && !root.credentialBusy
+                onClicked: {
+                    const credential = starmapCredentialField.text
+                    starmapCredentialField.clear()
+                    root.saveApiKeyRequested(credential)
+                }
+            }
+
+            QQC2.Button {
+                text: qsTr("移除已保存凭据")
+                icon.name: "edit-delete"
+                enabled: root.credentialConfigured && !root.credentialBusy
+                onClicked: root.clearApiKeyRequested()
+            }
+
+            Item { Layout.fillWidth: true }
+        }
+
+        SectionHeading {
             visible: root.isDeepSeek
             text: qsTr("充值设置（可选）")
         }
@@ -861,7 +932,7 @@ Item {
             // Agnes 走 API Key（补回门控）；Command Code 只借本行的刷新按钮，
             // 其 Key 保存/移除按钮对本行无 Key 语义，单独隐藏。
             visible: root.isMiniMax || root.isCodexZh || root.isDeepSeek
-                || root.isOpenCodeGo || root.isAgnes || root.isCommandCode
+                || root.isOpenCodeGo || root.isAgnes || root.isCommandCode || root.isStarmap
             Layout.fillWidth: true
 
             Item { Layout.fillWidth: true }
@@ -870,7 +941,7 @@ Item {
                 objectName: root.isCodexZh ? "saveCodexZhApiKeyButton"
                     : (root.isDeepSeek ? "saveDeepSeekApiKeyButton"
                        : (root.isAgnes ? "saveAgnesApiKeyButton" : "saveMiniMaxApiKeyButton"))
-                visible: !root.isCommandCode
+                visible: !root.isCommandCode && !root.isStarmap
                 text: root.credentialConfigured ? qsTr("更新 API Key") : qsTr("保存 API Key")
                 icon.name: "document-save"
                 enabled: apiKeyField.text.trim().length > 0 && !root.credentialBusy
@@ -882,7 +953,7 @@ Item {
             }
 
             QQC2.Button {
-                visible: !root.isCommandCode
+                visible: !root.isCommandCode && !root.isStarmap
                 text: qsTr("移除已保存 Key")
                 icon.name: "edit-delete"
                 enabled: root.credentialConfigured && !root.credentialBusy
@@ -897,6 +968,7 @@ Item {
                     || (root.isOpenCodeGo && root.opencodeGoUsageLoading)
                     || (root.isAgnes && root.agnesUsageLoading)
                     || (root.isCommandCode && root.commandCodeUsageLoading)
+                    || (root.isStarmap && root.starmapUsageLoading)
                     ? qsTr("正在刷新…")
                     : qsTr("刷新额度")
                 icon.name: "view-refresh"
@@ -907,7 +979,10 @@ Item {
                        && !root.opencodeGoUsageLoading
                        && !root.agnesUsageLoading
                        && !root.commandCodeUsageLoading
-                onClicked: root.isOpenCodeGo
+                       && !root.starmapUsageLoading
+                onClicked: root.isStarmap
+                           ? root.refreshStarmapRequested()
+                           : (root.isOpenCodeGo
                            ? root.refreshOpenCodeGoRequested()
                            : (root.isCodexZh
                               ? root.refreshCodexZhRequested()
@@ -917,7 +992,7 @@ Item {
                                     ? root.refreshCommandCodeRequested()
                                     : (root.isDeepSeek
                                        ? root.refreshDeepSeekRequested()
-                                       : root.refreshMiniMaxRequested()))))
+                                       : root.refreshMiniMaxRequested())))))
             }
 
             QQC2.BusyIndicator {
@@ -929,12 +1004,13 @@ Item {
         }
 
         Kirigami.InlineMessage {
-            objectName: root.isCodexZh ? "codexzhCredentialMessage"
-                : (root.isAgnes ? "agnesCredentialMessage"
-                   : (root.isCommandCode ? "commandCodeCredentialMessage"
-                      : (root.isDeepSeek ? "deepseekCredentialMessage" : "miniMaxCredentialMessage")))
+            objectName: root.isStarmap ? "starmapCredentialMessage"
+                : (root.isCodexZh ? "codexzhCredentialMessage"
+                   : (root.isAgnes ? "agnesCredentialMessage"
+                      : (root.isCommandCode ? "commandCodeCredentialMessage"
+                         : (root.isDeepSeek ? "deepseekCredentialMessage" : "miniMaxCredentialMessage"))))
             visible: root.isMiniMax || root.isCodexZh || root.isDeepSeek
-                || root.isAgnes || root.isCommandCode
+                || root.isAgnes || root.isCommandCode || root.isStarmap
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: root.formWidth
             Layout.maximumWidth: root.formWidth
@@ -949,11 +1025,16 @@ Item {
 
         Kirigami.InlineMessage {
             visible: (root.isMiniMax || root.isCodexZh || root.isDeepSeek
-                      || root.isAgnes || root.isCommandCode) && root.credentialConfigured
+                      || root.isAgnes || root.isCommandCode || root.isStarmap)
+                && root.credentialConfigured
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: root.formWidth
             Layout.maximumWidth: root.formWidth
-            text: root.isCodexZh
+            text: root.isStarmap
+                ? (root.starmapUsageError.length > 0
+                   ? qsTr("额度查询失败：%1").arg(root.starmapUsageError)
+                   : qsTr("额度查询：%1").arg(root.starmapUsageStatus))
+                : (root.isCodexZh
                 ? (root.codexzhUsageError.length > 0
                    ? qsTr("额度查询失败：%1").arg(root.codexzhUsageError)
                    : qsTr("额度查询：%1").arg(root.codexzhUsageStatus))
@@ -975,8 +1056,11 @@ Item {
                                : qsTr("额度查询：%1").arg(root.deepseekUsageStatus))
                             : (root.miniMaxUsageError.length > 0
                                ? qsTr("额度查询失败：%1").arg(root.miniMaxUsageError)
-                               : qsTr("额度查询：%1").arg(root.miniMaxUsageStatus))))))
-            type: root.isCodexZh
+                               : qsTr("额度查询：%1").arg(root.miniMaxUsageStatus)))))))
+            type: root.isStarmap
+                ? (root.starmapUsageError.length > 0
+                   ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive)
+                : (root.isCodexZh
                 ? (root.codexzhUsageError.length > 0
                    ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive)
                 : (root.isOpenCodeGo
@@ -992,7 +1076,7 @@ Item {
                             ? (root.deepseekUsageError.length > 0
                                ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive)
                             : (root.miniMaxUsageError.length > 0
-                               ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive)))))
+                               ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive))))))
         }
 
         SectionHeading {

@@ -136,6 +136,7 @@ AiUsageWatcherApplet::AiUsageWatcherApplet(QObject *parent,
     , m_walletDispatcher(this)
     , m_sharedProviderConfig(QStringLiteral("aiquotapilotrc"), this)
     , m_agnesClient(this)
+    , m_starmapClient(this)
     , m_miniMaxClient(this)
     , m_deepSeekClient(this)
     , m_codexzhClient(this)
@@ -157,6 +158,7 @@ AiUsageWatcherApplet::AiUsageWatcherApplet(QObject *parent,
     m_walletReloadDebounce->setInterval(2000);
     connect(m_walletReloadDebounce, &QTimer::timeout, this, [this] {
         m_agnesClient.reloadCredential();
+        m_starmapClient.reloadCredential();
         m_miniMaxClient.reloadCredential();
         m_deepSeekClient.reloadCredential();
         m_codexzhClient.reloadCredential();
@@ -186,6 +188,7 @@ AiUsageWatcherApplet::AiUsageWatcherApplet(QObject *parent,
             });
     // 把同一个调度器注入所有客户端，避免并发打开钱包。
     m_agnesClient.setWalletDispatcher(&m_walletDispatcher);
+    m_starmapClient.setWalletDispatcher(&m_walletDispatcher);
     m_miniMaxClient.setWalletDispatcher(&m_walletDispatcher);
     m_deepSeekClient.setWalletDispatcher(&m_walletDispatcher);
     m_codexzhClient.setWalletDispatcher(&m_walletDispatcher);
@@ -642,6 +645,7 @@ void AiUsageWatcherApplet::forceRefreshAgnesUsage() { m_agnesClient.forceRefresh
 void AiUsageWatcherApplet::cancelAllUsageRequests()
 {
     m_agnesClient.cancelRefresh();
+    m_starmapClient.cancelRefresh();
     m_miniMaxClient.cancelRefresh();
     m_deepSeekClient.cancelRefresh();
     m_codexzhClient.cancelRefresh();
@@ -650,6 +654,18 @@ void AiUsageWatcherApplet::cancelAllUsageRequests()
 }
 void AiUsageWatcherApplet::saveAgnesApiKey(const QString &apiKey) { m_agnesClient.saveCredential(apiKey); }
 void AiUsageWatcherApplet::clearAgnesApiKey() { m_agnesClient.clearCredential(); }
+
+QVariantMap AiUsageWatcherApplet::starmapSnapshot() const { return m_starmapClient.snapshot(); }
+bool AiUsageWatcherApplet::starmapLoading() const { return m_starmapClient.loading(); }
+bool AiUsageWatcherApplet::starmapCredentialConfigured() const { return m_starmapClient.credentialConfigured(); }
+QString AiUsageWatcherApplet::starmapCredentialStatus() const { return m_starmapClient.credentialStatus(); }
+bool AiUsageWatcherApplet::starmapCredentialBusy() const { return m_starmapClient.credentialBusy(); }
+bool AiUsageWatcherApplet::starmapCredentialError() const { return m_starmapClient.credentialError(); }
+
+void AiUsageWatcherApplet::refreshStarmapUsage() { m_starmapClient.refresh(); }
+void AiUsageWatcherApplet::forceRefreshStarmapUsage() { m_starmapClient.forceRefresh(); }
+void AiUsageWatcherApplet::saveStarmapCredential(const QString &credential) { m_starmapClient.saveCredential(credential); }
+void AiUsageWatcherApplet::clearStarmapCredential() { m_starmapClient.clearCredential(); }
 
 void AiUsageWatcherApplet::saveCodexZhApiKey(const QString &apiKey)
 {

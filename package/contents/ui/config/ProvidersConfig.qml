@@ -84,6 +84,13 @@ KCM.SimpleKCM {
     property bool commandCodeUsageLoading: false
     property string commandCodeUsageStatus: qsTr("未配置")
     property string commandCodeUsageError: ""
+    property bool starmapCredentialConfigured: false
+    property bool starmapCredentialBusy: false
+    property bool starmapCredentialError: false
+    property string starmapCredentialStatus: qsTr("尚未保存星图 Cookie")
+    property bool starmapUsageLoading: false
+    property string starmapUsageStatus: qsTr("未配置")
+    property string starmapUsageError: ""
     property bool zhUsageLoading: false
     property string zhUsageStatus: qsTr("未配置")
     property string zhUsageError: ""
@@ -332,6 +339,10 @@ KCM.SimpleKCM {
             if (action === "save") return "saveCommandCodeCookie"
             if (action === "clear") return "clearCommandCodeCookie"
             if (action === "refresh") return "refreshCommandCodeUsage"
+        } else if (catalogId === "starmap") {
+            if (action === "save") return "saveStarmapCredential"
+            if (action === "clear") return "clearStarmapCredential"
+            if (action === "refresh") return "refreshStarmapUsage"
         }
         return ""
     }
@@ -352,6 +363,9 @@ KCM.SimpleKCM {
             } else if (catalogId === "command-code") {
                 commandCodeCredentialError = true
                 commandCodeCredentialStatus = qsTr("Command Code 凭据后端未加载，请重启 Plasma 后重试")
+            } else if (catalogId === "starmap") {
+                starmapCredentialError = true
+                starmapCredentialStatus = qsTr("星图 AI 凭据后端未加载，请重启 Plasma 后重试")
             } else {
                 miniMaxCredentialError = true
                 miniMaxCredentialStatus = qsTr("MiniMax 凭据后端未加载，请重启 Plasma 后重试")
@@ -486,6 +500,36 @@ KCM.SimpleKCM {
         }
     }
 
+    function syncStarmapState() {
+        const prefix = "starmap"
+        starmapCredentialConfigured = usageBackend[prefix + "CredentialConfigured"] === true
+        starmapCredentialBusy = usageBackend[prefix + "CredentialBusy"] === true
+        starmapCredentialError = usageBackend[prefix + "CredentialError"] === true
+        const status = usageBackend[prefix + "CredentialStatus"]
+        const snapshot = usageBackend[prefix + "Snapshot"]
+        starmapCredentialStatus = typeof status === "string" && status.length > 0
+            ? status : qsTr("尚未保存星图 Cookie")
+        starmapUsageLoading = usageBackend[prefix + "Loading"] === true
+        starmapUsageStatus = snapshot && typeof snapshot.statusLabel === "string"
+            ? snapshot.statusLabel : qsTr("未配置")
+        starmapUsageError = snapshot && typeof snapshot.errorText === "string"
+            ? snapshot.errorText : ""
+    }
+
+    function connectStarmapSignals() {
+        const prefix = "starmap"
+        const suffixes = [
+            "CredentialConfiguredChanged", "CredentialStatusChanged",
+            "CredentialBusyChanged", "CredentialErrorChanged",
+            "SnapshotChanged", "LoadingChanged"
+        ]
+        for (let i = 0; i < suffixes.length; ++i) {
+            const signal = usageBackend[prefix + suffixes[i]]
+            if (signal && typeof signal.connect === "function")
+                signal.connect(root.syncStarmapState)
+        }
+    }
+
     // Command Code：单值 Cookie，状态轮询模式与 AGNES 相同（前缀 commandCode）。
     function syncCommandCodeState() {
         const prefix = "commandCode"
@@ -587,6 +631,8 @@ KCM.SimpleKCM {
         connectAgnesSignals()
         syncCommandCodeState()
         connectCommandCodeSignals()
+        syncStarmapState()
+        connectStarmapSignals()
         syncCodexLoginState()
     }
 
@@ -819,7 +865,9 @@ KCM.SimpleKCM {
 
                 Layout.fillWidth: true
                 highlighterBackend: root.usageBackend
-                credentialConfigured: providerEditor.isCommandCode
+                credentialConfigured: providerEditor.isStarmap
+                    ? root.starmapCredentialConfigured
+                    : (providerEditor.isCommandCode
                     ? root.commandCodeCredentialConfigured
                     : (providerEditor.isAgnes
                        ? root.agnesCredentialConfigured
@@ -829,8 +877,10 @@ KCM.SimpleKCM {
                              ? root.zhCredentialConfigured
                              : (providerEditor.isDeepSeek
                                 ? root.deepseekCredentialConfigured
-                                : root.miniMaxCredentialConfigured))))
-                credentialBusy: providerEditor.isCommandCode
+                                : root.miniMaxCredentialConfigured)))))
+                credentialBusy: providerEditor.isStarmap
+                    ? root.starmapCredentialBusy
+                    : (providerEditor.isCommandCode
                     ? root.commandCodeCredentialBusy
                     : (providerEditor.isAgnes
                        ? root.agnesCredentialBusy
@@ -840,8 +890,10 @@ KCM.SimpleKCM {
                              ? root.zhCredentialBusy
                              : (providerEditor.isDeepSeek
                                 ? root.deepseekCredentialBusy
-                                : root.miniMaxCredentialBusy))))
-                credentialError: providerEditor.isCommandCode
+                                : root.miniMaxCredentialBusy)))))
+                credentialError: providerEditor.isStarmap
+                    ? root.starmapCredentialError
+                    : (providerEditor.isCommandCode
                     ? root.commandCodeCredentialError
                     : (providerEditor.isAgnes
                        ? root.agnesCredentialError
@@ -851,8 +903,10 @@ KCM.SimpleKCM {
                              ? root.zhCredentialError
                              : (providerEditor.isDeepSeek
                                 ? root.deepseekCredentialError
-                                : root.miniMaxCredentialError))))
-                credentialStatus: providerEditor.isCommandCode
+                                : root.miniMaxCredentialError)))))
+                credentialStatus: providerEditor.isStarmap
+                    ? root.starmapCredentialStatus
+                    : (providerEditor.isCommandCode
                     ? root.commandCodeCredentialStatus
                     : (providerEditor.isAgnes
                        ? root.agnesCredentialStatus
@@ -862,7 +916,7 @@ KCM.SimpleKCM {
                              ? root.zhCredentialStatus
                              : (providerEditor.isDeepSeek
                                 ? root.deepseekCredentialStatus
-                                : root.miniMaxCredentialStatus))))
+                                : root.miniMaxCredentialStatus)))))
                 miniMaxUsageLoading: root.miniMaxUsageLoading
                 miniMaxUsageStatus: root.miniMaxUsageStatus
                 miniMaxUsageError: root.miniMaxUsageError
@@ -881,6 +935,9 @@ KCM.SimpleKCM {
                 commandCodeUsageLoading: root.commandCodeUsageLoading
                 commandCodeUsageStatus: root.commandCodeUsageStatus
                 commandCodeUsageError: root.commandCodeUsageError
+                starmapUsageLoading: root.starmapUsageLoading
+                starmapUsageStatus: root.starmapUsageStatus
+                starmapUsageError: root.starmapUsageError
                 codexLoggedIn: root.codexLoggedIn
                 codexLoginBusy: root.codexLoginBusy
                 codexLoginError: root.codexLoginError
@@ -915,6 +972,7 @@ KCM.SimpleKCM {
                 onClearCommandCodeCredentialRequested: root.callCredentialBackend(
                     "command-code", "clear")
                 onRefreshCommandCodeRequested: root.callCredentialBackend("command-code", "refresh")
+                onRefreshStarmapRequested: root.callCredentialBackend("starmap", "refresh")
                 onRefreshAgnesRequested: root.callCredentialBackend("agnes-ai", "refresh")
                 onStartCodexLoginRequested: root.callCodexBackend("startCodexLogin")
                 onCancelCodexLoginRequested: root.callCodexBackend("cancelCodexLogin")

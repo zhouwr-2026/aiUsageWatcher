@@ -16,8 +16,8 @@
 - 多模型、多限额项展示；旧版手动用量与静态限额继续兼容读取。
 - MiniMax 原生网络查询、响应校验、地区/端点回退和 KDE Wallet 凭据保存。
 - DeepSeek 原生余额查询（`remaining`/`is_available`）、充值金额/充值日期驱动的 PAYG 已用推断；
-  CodexZH 原生查询（带 60 秒限流窗口与用量分段）；Agnes AI / Command Code / OpenCode Go
-  原生查询（Cookie/API Key 存 KDE Wallet）。
+  CodexZH 原生查询（带 60 秒限流窗口与用量分段）；Agnes AI / Command Code / OpenCode Go /
+  星图 AI 原生查询（Cookie/API Key 存 KDE Wallet）。
 - Codex 采用与 cc-switch 一致的 OpenAI 设备码流程，直接显示结构化验证码并自动打开
   官方浏览器授权页；支持隔离的多账号列表、添加账号、删除账号和默认账号标记。
 - Codex 默认账号通过 ChatGPT 官方用量接口读取真实限额窗口；访问令牌临近过期或接口
@@ -30,7 +30,7 @@
 - popup 水平柱状图/环形饼图两种布局，以及关闭、刷新、配置、保持打开。
 - 模型增删、上下排序；编辑页所有字段固定为左标签、右输入框。
 - 内置 Codex、Claude Code、OpenCode Go、MiniMax、智谱 GLM、Kimi For Coding、
-  硅基流动、CodexZH、DeepSeek、Agnes AI、Command Code 十一个厂商预设（目录见
+  硅基流动、CodexZH、DeepSeek、Agnes AI、Command Code、星图 AI 十二个厂商预设（目录见
   `providerCatalog.js`），以及自定义模式。
 - 固定厂商自动填充稳定标识、名称、官网和套餐结构；只有自定义模式显示限额项与脚本。
 - 自定义限额按名称、单位、`${used}` / `${limit}` / `${resetAt}` 变量绑定；支持任意增删。

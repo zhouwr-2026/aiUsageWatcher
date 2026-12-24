@@ -149,6 +149,14 @@ PlasmoidItem {
         return requestRefreshFor("refreshCommandCodeUsage")
     }
 
+    function applyStarmapSnapshot() {
+        return applySnapshotFor("starmapSnapshot", "starmap")
+    }
+
+    function requestStarmapRefresh() {
+        return requestRefreshFor("refreshStarmapUsage")
+    }
+
     function applyCustomSnapshots() {
         const snapshots = usageBackend["customUsageSnapshots"]
         if (!snapshots || typeof snapshots.length !== "number")
@@ -175,6 +183,7 @@ PlasmoidItem {
         applyOpenCodeGoSnapshot()
         applyAgnesSnapshot()
         applyCommandCodeSnapshot()
+        applyStarmapSnapshot()
         applyCustomSnapshots()
     }
 
@@ -186,6 +195,7 @@ PlasmoidItem {
         requestOpenCodeGoRefresh()
         requestAgnesRefresh()
         requestCommandCodeRefresh()
+        requestStarmapRefresh()
         requestCustomRefresh()
     }
 
@@ -306,6 +316,9 @@ PlasmoidItem {
         }
         function onCommandCodeSnapshotChanged() {
             root.applyCommandCodeSnapshot()
+        }
+        function onStarmapSnapshotChanged() {
+            root.applyStarmapSnapshot()
         }
         function onModelActivated(modelName) {
             if (root.displayStrategy === "event" && root.eventMode === "dbus")

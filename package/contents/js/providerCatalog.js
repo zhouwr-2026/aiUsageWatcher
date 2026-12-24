@@ -152,6 +152,20 @@ var PRESETS = [{
         { "id": "weekly", "planName": "每周", "unit": "%" },
         { "id": "monthly", "planName": "月度额度", "unit": "%" }
     ]
+}, {
+    "catalogId": "starmap",
+    "label": "星图 AI",
+    "id": "starmap",
+    "providerName": "星图 AI",
+    "vendor": "CSDN",
+    "website": "https://ai.csdn.net/",
+    "sourceLabel": "套餐",
+    "template": "%1 限额  %2/%3",
+    "plans": [
+        { "id": "five-hour", "planName": "5 小时", "unit": "%" },
+        { "id": "weekly", "planName": "本周", "unit": "%" },
+        { "id": "monthly", "planName": "本月", "unit": "%" }
+    ]
 }];
 
 function _copy(value) {

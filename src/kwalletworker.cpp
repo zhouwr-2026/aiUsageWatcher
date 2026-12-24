@@ -52,6 +52,9 @@ QString entryNameFor(const QString &provider)
     if (provider == QLatin1String("agnes-ai")) {
         return QStringLiteral("agnes-ai-api-key");
     }
+    if (provider == QLatin1String("starmap")) {
+        return QStringLiteral("starmap-credential");
+    }
     return {};
 }
 

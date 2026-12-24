@@ -16,6 +16,7 @@
 #include "minimaxclient.h"
 #include "opencodegoclient.h"
 #include "sharedproviderconfig.h"
+#include "starmapclient.h"
 
 class QQuickTextDocument;
 class QNetworkAccessManager;
@@ -74,6 +75,12 @@ class AiUsageWatcherApplet : public Plasma::Applet
     Q_PROPERTY(QString agnesCredentialStatus READ agnesCredentialStatus NOTIFY agnesCredentialStatusChanged)
     Q_PROPERTY(bool agnesCredentialBusy READ agnesCredentialBusy NOTIFY agnesCredentialBusyChanged)
     Q_PROPERTY(bool agnesCredentialError READ agnesCredentialError NOTIFY agnesCredentialErrorChanged)
+    Q_PROPERTY(QVariantMap starmapSnapshot READ starmapSnapshot NOTIFY starmapSnapshotChanged)
+    Q_PROPERTY(bool starmapLoading READ starmapLoading NOTIFY starmapLoadingChanged)
+    Q_PROPERTY(bool starmapCredentialConfigured READ starmapCredentialConfigured NOTIFY starmapCredentialConfiguredChanged)
+    Q_PROPERTY(QString starmapCredentialStatus READ starmapCredentialStatus NOTIFY starmapCredentialStatusChanged)
+    Q_PROPERTY(bool starmapCredentialBusy READ starmapCredentialBusy NOTIFY starmapCredentialBusyChanged)
+    Q_PROPERTY(bool starmapCredentialError READ starmapCredentialError NOTIFY starmapCredentialErrorChanged)
     Q_PROPERTY(QString sharedProviders READ sharedProviders NOTIFY sharedProvidersChanged)
 
 public:
@@ -128,6 +135,12 @@ public:
     QString agnesCredentialStatus() const;
     bool agnesCredentialBusy() const;
     bool agnesCredentialError() const;
+    QVariantMap starmapSnapshot() const;
+    bool starmapLoading() const;
+    bool starmapCredentialConfigured() const;
+    QString starmapCredentialStatus() const;
+    bool starmapCredentialBusy() const;
+    bool starmapCredentialError() const;
     QString sharedProviders() const;
 
     Q_INVOKABLE void refreshMiniMax();
@@ -162,6 +175,10 @@ public:
     Q_INVOKABLE void cancelAllUsageRequests();
     Q_INVOKABLE void saveAgnesApiKey(const QString &apiKey);
     Q_INVOKABLE void clearAgnesApiKey();
+    Q_INVOKABLE void refreshStarmapUsage();
+    Q_INVOKABLE void forceRefreshStarmapUsage();
+    Q_INVOKABLE void saveStarmapCredential(const QString &credential);
+    Q_INVOKABLE void clearStarmapCredential();
     Q_INVOKABLE bool ensureSharedProviders(const QString &providers);
     Q_INVOKABLE bool saveSharedProviders(const QString &providers);
     Q_INVOKABLE void attachJavaScriptHighlighter(QQuickTextDocument *document,
@@ -218,6 +235,12 @@ Q_SIGNALS:
     void agnesCredentialStatusChanged();
     void agnesCredentialBusyChanged();
     void agnesCredentialErrorChanged();
+    void starmapSnapshotChanged();
+    void starmapLoadingChanged();
+    void starmapCredentialConfiguredChanged();
+    void starmapCredentialStatusChanged();
+    void starmapCredentialBusyChanged();
+    void starmapCredentialErrorChanged();
     void sharedProvidersChanged();
     void walletServiceAvailabilityChanged();
     void refreshRecoveryRequested();
@@ -256,6 +279,7 @@ private:
     KWalletDispatcher m_walletDispatcher;
     SharedProviderConfig m_sharedProviderConfig;
     AgnesClient m_agnesClient;
+    StarmapClient m_starmapClient;
     MiniMaxClient m_miniMaxClient;
     DeepSeekClient m_deepSeekClient;
     CodexZhClient m_codexzhClient;

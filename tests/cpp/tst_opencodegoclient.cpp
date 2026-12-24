@@ -19,7 +19,7 @@ private Q_SLOTS:
 
 static qint64 ms(int year, int month, int day, int hour)
 {
-    return QDateTime(QDate(year, month, day), QTime(hour, 0), Qt::UTC).toMSecsSinceEpoch();
+    return QDateTime(QDate(year, month, day), QTime(hour, 0), QTimeZone::UTC).toMSecsSinceEpoch();
 }
 
 static void assertPercent(const QVariantList &plans, int index, double expected)

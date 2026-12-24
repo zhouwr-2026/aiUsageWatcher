@@ -44,11 +44,11 @@ function normalizeDefinitions(raw) {
         var catalogId = ProviderCatalog.catalogIdForLegacy(definition);
         var fixedDefinition = ProviderCatalog.definitionFor(catalogId);
         if (fixedDefinition) {
-            // 内置 catalog 用预设，但保留用户的 enabled / logoPath / 价格与充值字段
+            // 内置 catalog 用预设（logo 始终取随包资源，避免旧配置里的绝对路径失效），
+            // 但保留用户的 enabled / 价格与充值字段
             return Object.assign({}, fixedDefinition, {
                 "enabled": definition.enabled !== false,
-                "logoPath": (typeof definition.logoPath === "string" && definition.logoPath.length > 0)
-                    ? definition.logoPath : fixedDefinition.logoPath || "",
+                "logoPath": fixedDefinition.logoPath || "",
                 "price": _isFiniteNumber(definition.price) ? definition.price : 0,
                 "topUpAmount": _isFiniteNumber(definition.topUpAmount) ? definition.topUpAmount : 0,
                 "topUpDate": typeof definition.topUpDate === "string" ? definition.topUpDate : ""

@@ -5,16 +5,20 @@
 var CUSTOM_ID = "custom";
 var DEFAULT_TEMPLATE = "%1 限额  %2/%3  重置于 %4";
 
+function _logoAsset(fileName) {
+    return Qt.resolvedUrl("../images/providers/" + fileName).toString();
+}
+
 var _LOGO_ASSETS = {
-    minimax: "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/minimax.png",
-    codex: "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/codex.svg",
-    "zhipu-glm": "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/zhipu-glm.svg",
-    "claude-code": "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/claude-code.png",
-    "kimi-for-coding": "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/kimi-for-coding.png",
-    siliconflow: "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/siliconflow.png",
-    codexzh: "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/codexzh-icon.png",
-    "opencode-go": "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/opencode-go.svg",
-    deepseek: "file:///home/zhouwr/.local/share/plasma/plasmoids/org.kde.plasma.AIQuotaPilot/contents/images/providers/deepseek.svg"
+    minimax: _logoAsset("minimax.png"),
+    codex: _logoAsset("codex.svg"),
+    "zhipu-glm": _logoAsset("zhipu-glm.svg"),
+    "claude-code": _logoAsset("claude-code.png"),
+    "kimi-for-coding": _logoAsset("kimi-for-coding.png"),
+    siliconflow: _logoAsset("siliconflow.png"),
+    codexzh: _logoAsset("codexzh-icon.png"),
+    "opencode-go": _logoAsset("opencode-go.svg"),
+    deepseek: _logoAsset("deepseek.svg")
 };
 
 var _LOGO_BACKDROP_COLORS = {
@@ -147,6 +151,20 @@ var PRESETS = [{
         { "id": "five-hour", "planName": "5 小时", "unit": "%" },
         { "id": "weekly", "planName": "每周", "unit": "%" },
         { "id": "monthly", "planName": "月度额度", "unit": "%" }
+    ]
+}, {
+    "catalogId": "starmap",
+    "label": "星图 AI",
+    "id": "starmap",
+    "providerName": "星图 AI",
+    "vendor": "CSDN",
+    "website": "https://ai.csdn.net/",
+    "sourceLabel": "套餐",
+    "template": "%1 限额  %2/%3",
+    "plans": [
+        { "id": "five-hour", "planName": "5 小时", "unit": "%" },
+        { "id": "weekly", "planName": "本周", "unit": "%" },
+        { "id": "monthly", "planName": "本月", "unit": "%" }
     ]
 }];
 

@@ -30,6 +30,17 @@ TestCase {
         compare(DisplayProvider.buildDisplay(definitions, []).length, 0)
     }
 
+    function test_builtin_logo_comes_from_package_not_saved_path() {
+        const definition = ProviderCatalog.definitionFor("minimax")
+        definition.logoPath = "file:///home/someone-else/.local/share/plasma/plasmoids/old/minimax.png"
+
+        const normalized = ProviderNormalize.normalizeDefinitions([definition])[0]
+
+        verify(normalized.logoPath.length > 0)
+        verify(normalized.logoPath !== definition.logoPath)
+        verify(normalized.logoPath.indexOf("contents/images/providers/minimax.png") > 0)
+    }
+
     function test_cpp_array_like_plans_become_javascript_array() {
         const snapshots = ProviderNormalize.replaceSnapshot([], {
             providerId: "codex",

@@ -62,6 +62,10 @@ kcoreaddons_add_plugin(org.kde.plasma.AIQuotaPilot
         src/resilientnetworkrequest.h
         src/sharedproviderconfig.cpp
         src/sharedproviderconfig.h
+        src/starmapclient.cpp
+        src/starmapclient.h
+        src/starmapresponseparser.cpp
+        src/starmapresponseparser.h
     INSTALL_NAMESPACE "plasma/applets"
 )
 target_link_libraries(org.kde.plasma.AIQuotaPilot
@@ -242,5 +246,14 @@ if(BUILD_TESTING)
     target_link_libraries(tst_usagescriptworker PRIVATE Qt6::Core Qt6::Test)
     add_dependencies(tst_usagescriptworker quota-pilot-script-worker)
     add_test(NAME usage-script-worker COMMAND tst_usagescriptworker)
+
+    add_executable(tst_starmapresponseparser
+        tests/cpp/tst_starmapresponseparser.cpp
+        src/starmapresponseparser.cpp
+        src/starmapresponseparser.h
+    )
+    target_include_directories(tst_starmapresponseparser PRIVATE src)
+    target_link_libraries(tst_starmapresponseparser PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME starmap-response-parser COMMAND tst_starmapresponseparser)
 
 endif()

@@ -98,7 +98,7 @@ Item {
 
         function test_catalog_has_requested_fixed_providers_and_custom_last() {
             const options = ProviderCatalog.providerOptions()
-            compare(options.length, 12)
+            compare(options.length, 13)
             compare(options[0].text, "Codex")
             compare(options[1].text, "Claude Code")
             compare(options[2].text, "OpenCode Go")
@@ -110,7 +110,8 @@ Item {
             compare(options[8].text, "DeepSeek")
             compare(options[9].text, "Agnes AI")
             compare(options[10].text, "Command Code")
-            compare(options[11].value, "custom")
+            compare(options[11].text, "星图 AI")
+            compare(options[12].value, "custom")
         }
 
         function test_fixed_provider_definition_is_canonical() {
@@ -539,13 +540,20 @@ Item {
                     "clearCommandCodeCookie")
             compare(page.credentialBackendMethod("command-code", "refresh"),
                     "refreshCommandCodeUsage")
+            compare(page.credentialBackendMethod("starmap", "save"),
+                    "saveStarmapCredential")
+            compare(page.credentialBackendMethod("starmap", "clear"),
+                    "clearStarmapCredential")
+            compare(page.credentialBackendMethod("starmap", "refresh"),
+                    "refreshStarmapUsage")
             page.destroy()
         }
 
         function test_agnes_and_command_code_editor_fields() {
             const page = createPage([
                 ProviderCatalog.definitionFor("agnes-ai"),
-                ProviderCatalog.definitionFor("command-code")
+                ProviderCatalog.definitionFor("command-code"),
+                ProviderCatalog.definitionFor("starmap")
             ])
 
             // Agnes AI：API Key 输入框（复用 API Key 区）
@@ -561,6 +569,15 @@ Item {
             verify(cookieField !== null)
             verify(cookieField.visible)
             verify(findChild(page, "saveCommandCodeCredentialButton") !== null)
+
+            // 星图 AI：Cookie / API Key 输入框
+            page.cancelEditor()
+            verify(page.beginEdit("starmap"))
+            const starmapField = findChild(page, "starmapCredentialField")
+            verify(starmapField !== null)
+            verify(starmapField.visible)
+            verify(findChild(page, "saveStarmapCredentialButton") !== null)
+            verify(!findChild(page, "unsupportedProviderNotice").visible)
             page.cancelEditor()
             page.destroy()
         }

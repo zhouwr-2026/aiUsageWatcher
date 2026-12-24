@@ -10,7 +10,7 @@
 - D-Bus 活跃事件可立即切换模型并显示金色高亮，超时后恢复原模型。
 - Tooltip 只用文字展示当前模型的第一个限额项、已用/总量和重置时间。
 - popup 支持独立的水平柱状图和多模型环形饼图布局，含刷新、配置、保持打开和关闭操作。
-- 模型可增删、排序；可从 8 个固定厂商预设或“自定义”中选择。
+- 模型可增删、排序；可从 11 个固定厂商预设或“自定义”中选择。
 - 固定厂商自动填充标识、名称、官网和套餐结构；自定义模式可添加任意限额项，并用
   `${used}` / `${limit}` 变量绑定脚本返回值。
 - 自定义供应商会执行 `request` 请求，将 JSON 响应交给独立 JavaScript worker 的
@@ -21,6 +21,9 @@
   刷新，登录凭据始终留在 C++ 后端和用户私有目录。
 - MiniMax 通过 C++ 后端查询，API Key 保存在 KDE Wallet；也兼容 `MINIMAX_API_KEY`，
   并自动尝试中国区/国际区的官方 Coding Plan 端点。
+- DeepSeek 查询账户余额并结合充值金额/日期推断按量计费已用；CodexZH 带 60 秒限流窗口
+  和日/月用量分段；Agnes AI 查询套餐额度；Command Code 查询订阅窗口。四家凭据均由
+  独立 KWallet worker 管理。
 - OpenCode Go 抓取官方控制台页面获取真实用量：`GET opencode.ai/workspace/{id}/go`
   并携带浏览器登录后的 auth Cookie（社区通用方案，参考
   github.com/ridho9/opencode-go-usage；官方 `/zen/go/v1/usage` 接口至今未上线），
@@ -33,8 +36,9 @@
 HTTP+JS 已开放真实执行：网络请求由 C++ 负责，JavaScript 只在独立 worker 中解析
 `request` 和响应；非本机地址强制 HTTPS，并限制同源重定向、请求时间与响应大小。
 编辑器的“测试脚本”当前只做保存前契约校验，真实查询在应用设置或刷新后执行。本地 HTTP
-事件回调仍未开放。固定厂商中目前 Codex、MiniMax 和 OpenCode Go 已接通真实用量，
-其余预设未接入时显示暂无用量。
+事件回调仍未开放。固定厂商中目前 Codex、MiniMax、DeepSeek、CodexZH、OpenCode Go、
+Agnes AI 和 Command Code 已接通真实用量；Claude Code、智谱 GLM、Kimi For Coding、
+硅基流动未接入时显示暂无用量。
 详细边界见 [需求基线](docs/requirements.md)、
 [KCM 与刷新链路设计](docs/superpowers/specs/2026-07-21-kcm-and-refresh-button-design.md) 和
 [脚本安全契约](docs/usage-script-spec.md)。
@@ -108,7 +112,7 @@ package/contents/
     ├── FullView.qml        popup 外壳与水平柱状图布局
     ├── PanelPieView.qml    popup 环形饼图布局
     └── config/             常规设置、模型管理、模型编辑
-src/                        Codex、MiniMax、自定义查询、KWallet、D-Bus 与脚本 worker
+src/                        Codex 等七家原生客户端、自定义查询、KWallet、D-Bus 与脚本 worker
 tests/                      QML/JS、C++、静态与桌面冒烟测试
 ```
 

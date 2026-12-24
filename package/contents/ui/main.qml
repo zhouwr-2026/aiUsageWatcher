@@ -34,10 +34,6 @@ PlasmoidItem {
                 ? Plasmoid.configuration.providers : JSON.stringify(providerDefinitions)
             ensureShared.call(usageBackend, localProviders)
         }
-        console.log("[LOGO] count=", providers.length)
-        for (var i = 0; i < providers.length; ++i) {
-            console.log("[LOGO]", i, providers[i].providerName, "logoSource=", providers[i].logoSource, "logoIsSvg=", providers[i].logoIsSvg)
-        }
         applyMiniMaxSnapshot()
         applyDeepSeekSnapshot()
         applyCodexSnapshot()
@@ -86,7 +82,17 @@ PlasmoidItem {
         applyDeepSeekSnapshot()
         applyCodexSnapshot()
         applyCodexZhSnapshot()
+        applyOpenCodeGoSnapshot()
+        applyAgnesSnapshot()
+        applyCommandCodeSnapshot()
         applyCustomSnapshots()
+        requestMiniMaxRefresh()
+        requestDeepSeekRefresh()
+        requestCodexRefresh()
+        requestCodexZhRefresh()
+        requestOpenCodeGoRefresh()
+        requestAgnesRefresh()
+        requestCommandCodeRefresh()
         requestCustomRefresh()
     }
 

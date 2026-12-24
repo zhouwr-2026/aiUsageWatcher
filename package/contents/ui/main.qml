@@ -34,22 +34,8 @@ PlasmoidItem {
                 ? Plasmoid.configuration.providers : JSON.stringify(providerDefinitions)
             ensureShared.call(usageBackend, localProviders)
         }
-        applyMiniMaxSnapshot()
-        applyDeepSeekSnapshot()
-        applyCodexSnapshot()
-        applyCodexZhSnapshot()
-        applyOpenCodeGoSnapshot()
-        applyAgnesSnapshot()
-        applyCommandCodeSnapshot()
-        applyCustomSnapshots()
-        requestMiniMaxRefresh()
-        requestDeepSeekRefresh()
-        requestCodexRefresh()
-        requestCodexZhRefresh()
-        requestOpenCodeGoRefresh()
-        requestAgnesRefresh()
-        requestCommandCodeRefresh()
-        requestCustomRefresh()
+        applyAllSnapshots()
+        requestAllRefreshes()
     }
     property int compactProviderIndex: 0
     property int restoreProviderIndex: 0
@@ -78,22 +64,8 @@ PlasmoidItem {
     onProviderDefinitionsChanged: {
         compactProviderIndex = 0
         runtimeSnapshots = ProviderNormalize.createSeedSnapshots(providerDefinitions)
-        applyMiniMaxSnapshot()
-        applyDeepSeekSnapshot()
-        applyCodexSnapshot()
-        applyCodexZhSnapshot()
-        applyOpenCodeGoSnapshot()
-        applyAgnesSnapshot()
-        applyCommandCodeSnapshot()
-        applyCustomSnapshots()
-        requestMiniMaxRefresh()
-        requestDeepSeekRefresh()
-        requestCodexRefresh()
-        requestCodexZhRefresh()
-        requestOpenCodeGoRefresh()
-        requestAgnesRefresh()
-        requestCommandCodeRefresh()
-        requestCustomRefresh()
+        applyAllSnapshots()
+        requestAllRefreshes()
     }
 
     // 通用快照接入：按 backend 属性名与 providerId 匹配，命中则替换运行时快照。
@@ -195,8 +167,7 @@ PlasmoidItem {
         return requestRefreshFor("refreshCustomProviders", providerDefinitions)
     }
 
-    function refresh() {
-        runtimeSnapshots = ProviderNormalize.createSeedSnapshots(providerDefinitions)
+    function applyAllSnapshots() {
         applyMiniMaxSnapshot()
         applyDeepSeekSnapshot()
         applyCodexSnapshot()
@@ -205,7 +176,9 @@ PlasmoidItem {
         applyAgnesSnapshot()
         applyCommandCodeSnapshot()
         applyCustomSnapshots()
-        lastRefreshTime = new Date()
+    }
+
+    function requestAllRefreshes() {
         requestMiniMaxRefresh()
         requestDeepSeekRefresh()
         requestCodexRefresh()
@@ -214,6 +187,13 @@ PlasmoidItem {
         requestAgnesRefresh()
         requestCommandCodeRefresh()
         requestCustomRefresh()
+    }
+
+    function refresh() {
+        runtimeSnapshots = ProviderNormalize.createSeedSnapshots(providerDefinitions)
+        applyAllSnapshots()
+        lastRefreshTime = new Date()
+        requestAllRefreshes()
         refreshTimer.restart()
     }
 
